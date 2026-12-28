@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>怪奇物语 · 人物关系图谱 | Hawkins Archive</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky"></div><canvas id="air" aria-hidden="true"></canvas>
+<header>
+ <div class="brand"><img src="assets/logo.png" alt="Stranger Things 怪奇物语"><div><h1>人物关系图谱</h1><small>HAWKINS ARCHIVE</small></div></div>
+ <div class="tools">
+  <div class="searchbox">
+   <button class="icon mobile" id="find" aria-label="搜索人物" data-i="search"></button>
+   <label id="field"><i data-i="search"></i><input id="search" type="search" autocomplete="off" placeholder="搜索人物..." aria-label="搜索中文名、英文名或编号"><kbd>/</kbd></label>
+   <div id="matches" hidden class="popup"></div>
+  </div>
+  <div class="seasons">
+   <button id="period" aria-expanded="false"><i data-i="film"></i><span>第 1–4 季</span><i data-i="down"></i></button>
+   <div class="popup" id="options" hidden>
+    <button data-season="4">第 1–4 季<small>不含第五季剧情</small></button>
+    <button data-season="5">第 1–5 季<small>含最终季结局剧透</small></button>
+   </div>
+  </div>
+  <button class="icon" id="about" title="图谱说明" aria-label="图谱说明" data-i="help"></button>
+ </div>
+</header>
+<main id="stage" aria-label="霍金斯人物关系图。拖动平移，滚轮或双指缩放。">
+ <div id="world">
+  <svg id="links" xmlns="http://www.w3.org/2000/svg" width="4000" height="4000" viewBox="-2000 -2000 4000 4000" aria-hidden="true"></svg>
+  <div id="tags"></div><div id="cast"></div>
+ </div>
+</main>
+<div id="bottom">
+ <div id="legend" role="group" aria-label="按关系筛选"></div>
+ <div class="guide"><span><i data-i="drag"></i>拖动探索</span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="cursor"></i>点击人物</span></div>
+ <div class="viewtools">
+  <div class="zoom glass"><button id="minus" title="缩小" aria-label="缩小" data-i="minus"></button><button id="ratio" title="恢复原始视图">100%</button><button id="plus" title="放大" aria-label="放大" data-i="plus"></button></div>
+  <button class="glass" id="fit" title="全景 / 初始视图" aria-label="全景或初始视图" data-i="fit"></button>
+  <button class="glass" id="home" title="重置视图与位置" aria-label="重置视图与位置" data-i="center"></button>
+  <button class="glass" id="full" title="全屏" aria-label="切换全屏" data-i="full"></button>
+ </div>
+</div>
+<aside id="detail" hidden aria-label="人物与关系详情"></aside>
+<dialog id="info">
+ <div class="top"><small>HAWKINS ARCHIVE</small><button class="icon" id="closeInfo" aria-label="关闭" data-i="close"></button></div>
+ <h2>探索霍金斯</h2><p id="stats"></p>
+ <p>拖动画布，或用方向键移动。滚轮、双指和 + / − 可缩放。点击右下角的四角取景框查看全景，点击准星恢复初始布局。</p>
+ <p>拖动头像可调整位置。点击头像突出直接关系，点击彩色连线或标签查看两人的经历。线条颜色对应下方的关系类别，再点一次取消筛选。</p>
+ <p>按 / 搜索中英文名或实验编号，按 Esc 返回。默认含前四季剧透。切换至第五季会显示结局。剧照取自不同季，与剧情范围独立。</p>
+ <label class="motion"><input type="checkbox" id="motion"> 环境视差与漂浮粒子</label>
+ <footer>非官方剧迷作品 · 整理剧集中主要人物与剧情，关系可随时间变化。剧照及片名字标归原权利方所有。<br>资料来自 Netflix Tudum 的
+ <a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/articles/stranger-things-season-5-cast-character-guide">角色指南</a>、
+ <a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/articles/stranger-things-season-4-recap">剧情回顾</a>和
+ <a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/articles/stranger-things-5-episode-8-ending-explained">终章解读（剧透）</a>。</footer>
+</dialog>
+<script src="data.js"></script><script src="app.js"></script>
+</body>
+</html>
