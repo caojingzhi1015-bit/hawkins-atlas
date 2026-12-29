@@ -64,6 +64,7 @@ function layout(){
 function resize(){
  width=stage.clientWidth
  height=stage.clientHeight-parseFloat(getComputedStyle(document.body).getPropertyValue('--bottom'))
+ if(orbit.on)return orbit.resize()
  base=Math.min(Math.max(width/1390,mobile()?Math.min(width/478,.87):.68),height/712,1.7)
  if(!moved)layout()
  if(selection)focusOn(selection,false)
@@ -76,15 +77,18 @@ function fit(nodes=cast){
 }
 function panorama(){
  clear()
+ if(orbit.on)return orbit.fit()
  const {x,y,k}=fit()
  if(Math.abs(cam.k-k)<.005)reset()
  else go(width/2-x*k,height/2-y*k,k)
 }
 function zoom(f,x=width/2,y=height/2,smooth=false){
+ if(orbit.on)return orbit.zoom(f,smooth)
  const k=Math.max(fit().k*.78,Math.min(Math.max(base*2.8,1.6),cam.k*f))
  go(x+(cam.x-x)*k/cam.k,y+(cam.y-y)*k/cam.k,k,smooth)
 }
 function focusOn(obj,animate=true){
+ if(orbit.on)return orbit.focus(obj,animate)
  const w=width-(mobile()?0:detail.offsetWidth+32),h=mobile()?Math.min(height,innerHeight-detail.offsetHeight-stage.offsetTop):height
  let x=obj.x,y=obj.y,k=Math.max(base,.94)
  if(obj.a){
@@ -107,7 +111,7 @@ function build(){
   n.style.cssText=`--c:${rim[p.id]||'#76caff'};--d:${p.size}px`
   n.innerHTML=face(p)+`<span class="title">${p.name}<span class="latin">${p.en}</span></span>`
   n.onclick=()=>select(p)
-  n.onpointerenter=ev=>{if(!selection&&!filter&&!drag&&ev.pointerType==='mouse'){hover=p.id;highlight()}}
+  n.onpointerenter=ev=>{if(!orbit.busy&&!selection&&!filter&&!drag&&ev.pointerType==='mouse'){hover=p.id;highlight()}}
   n.onpointerleave=()=>{if(hover&&!drag){hover='';highlight()}}
   n.onfocus=ev=>{if(n.matches(':focus-visible'))focusOn(p)}
   $('#cast').append(n);p.node=n
@@ -127,7 +131,7 @@ function build(){
   tag.setAttribute('aria-label',byId[e.a].name+'和'+byId[e.b].name+'，'+label(e))
   tag.onclick=e.hit.onclick=()=>select(e)
   tag.onfocus=()=>{if(tag.matches(':focus-visible'))focusOn(e)}
-  e.hit.onpointerenter=ev=>{if(!drag&&ev.pointerType==='mouse'&&e.hit.style.pointerEvents!=='none'){e.wire.style.opacity='1';e.wire.style.strokeWidth='3';e.badge.hidden=false}}
+  e.hit.onpointerenter=ev=>{if(!orbit.busy&&!drag&&ev.pointerType==='mouse'&&e.hit.style.pointerEvents!=='none'){e.wire.style.opacity='1';e.wire.style.strokeWidth='3';e.badge.hidden=false}}
   e.hit.onpointerleave=event=>{
    if(!tag.contains(event.relatedTarget))highlight()
   }
@@ -140,6 +144,7 @@ function build(){
 }
 function place(el,x,y){el.style.left=x+'px';el.style.top=y+'px'}
 function position(){
+ if(orbit.on)return orbit.render()
  for(const p of cast)place(p.node,p.x,p.y)
  for(const e of edges){
   const a=byId[e.a],b=byId[e.b],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1
@@ -161,6 +166,7 @@ function highlight(){
   const direct=pair?e===selection:focus?includes(e,focus):filter?filter===e.type:false
   const muted=!!(pair||focus||filter)&&!direct
   const main=!!e.tag||edges.indexOf(e)<19
+  e.main=main;e.direct=direct;e.muted=muted
   const peripheral=!core.has(e.a)||!core.has(e.b)
   e.wire.classList.toggle('outer',peripheral&&!muted&&!direct)
   if(direct){bright.add(e.a);bright.add(e.b)}
@@ -171,6 +177,7 @@ function highlight(){
   e.badge.hidden=muted||(!e.tag&&!direct)||blocked
   if(!e.badge.hidden)revealed.push(e)
  }
+ if(orbit.on)orbit.styleEdges()
  for(const p of cast){
   p.node.setAttribute('aria-expanded',String(selection===p))
   p.node.classList.toggle('faint',!!(pair||focus||filter)&&!bright.has(p.id)&&focus!==p.id)
@@ -182,7 +189,9 @@ function highlight(){
  })
 }
 function clear(){
+ const refocus=orbit.on&&!!selection
  selection=null;hover='';detail.hidden=true;detail.replaceChildren();highlight()
+ if(refocus)orbit.recenter()
 }
 function closePop(){
  $('#matches').hidden=true;$('.searchbox').classList.remove('open');$('#options').hidden=true
@@ -236,13 +245,14 @@ function two(){
 function point(e){return {x:e.clientX,y:e.clientY-stage.offsetTop}}
 stage.onpointerdown=e=>{
  if(e.button!==0)return
+ if(orbit.on){orbit.stop();orbit.styleEdges()}
  cancelAnimationFrame(tween)
  const pt=point(e)
  pointers.set(e.pointerId,pt)
  if(pointers.size===1){
   blockClick=false
   const p=byId[e.target.closest('.node')?.dataset.id]
-  drag={...pt,p,sx:p?p.x:cam.x,sy:p?p.y:cam.y}
+  drag={...pt,p,sx:p?p.x:cam.x,sy:p?p.y:cam.y,last:e.timeStamp,vx:0,vy:0}
  }else{
   blockClick=true;drag=null;pinch=two();stage.setPointerCapture(e.pointerId)
  }
@@ -252,7 +262,7 @@ stage.onpointermove=e=>{
  const pt=point(e);pointers.set(e.pointerId,pt)
  if(pinch&&pointers.size>1){
   const next=two()
-  cam.x+=next.x-pinch.x;cam.y+=next.y-pinch.y
+  if(!orbit.on){cam.x+=next.x-pinch.x;cam.y+=next.y-pinch.y}
   zoom(next.d/pinch.d,next.x,next.y);pinch=next
  }else if(drag){
   const dx=pt.x-drag.x,dy=pt.y-drag.y
@@ -261,7 +271,15 @@ stage.onpointermove=e=>{
    stage.setPointerCapture(e.pointerId);stage.classList.add('drag')
    blockClick=true;hover='';highlight()
   }
-  if(drag.p){
+  if(orbit.on){
+   const sensitivity=3.4/Math.min(width,height,800)
+   const rate=sensitivity/Math.max(12,e.timeStamp-drag.last)
+   drag.vx=Math.max(-.003,Math.min(.003,dx*rate))
+   drag.vy=Math.max(-.003,Math.min(.003,dy*rate))
+   drag.last=e.timeStamp
+   orbit.turn(dx*sensitivity,dy*sensitivity)
+   drag.x=pt.x;drag.y=pt.y
+  }else if(drag.p){
    moved=true;drag.p.x=drag.sx+dx/cam.k;drag.p.y=drag.sy+dy/cam.k
    position()
   }else{cam.x=drag.sx+dx;cam.y=drag.sy+dy;draw()}
@@ -271,6 +289,7 @@ function release(e){
  pointers.delete(e.pointerId)
  if(pointers.size<2)pinch=null
  if(!pointers.size){
+  if(orbit.on&&drag&&blockClick&&e.type==='pointerup'&&e.timeStamp-drag.last<85)orbit.coast(drag.vx,drag.vy)
   drag=null;stage.classList.remove('drag');if(blockClick)highlight()
  }
 }
@@ -290,6 +309,7 @@ for(const [key,[text,c]] of Object.entries(types)){
  button.innerHTML=`<span class="sample" style="--c:${c}"></span>${text}`
  button.onclick=()=>{
   filter=filter===key?'':key;clear()
+  if(orbit.on)return orbit.recenter()
   if(filter){
    const nodes=cast.filter(p=>edges.some(e=>e.type===filter&&includes(e,p.id)))
    const {x,y,k}=fit(nodes)
@@ -301,8 +321,9 @@ for(const [key,[text,c]] of Object.entries(types)){
 $('#plus').onclick=()=>zoom(1.25,undefined,undefined,true)
 $('#minus').onclick=()=>zoom(.8,undefined,undefined,true)
 $('#fit').onclick=panorama
-$('#ratio').onclick=()=>{clear();reset()}
+$('#ratio').onclick=()=>{clear();orbit.on?orbit.reset():reset()}
 function home(){
+ if(orbit.on){filter='';clear();orbit.reset();return}
  moved=false
  filter='';layout();clear();reset()
 }
@@ -319,6 +340,7 @@ function updateSeason(value){
  $('#period span').textContent='第 1–'+season+' 季'
  document.querySelectorAll('[data-season]').forEach(b=>b.classList.toggle('on',+b.dataset.season===season))
  search.value='';closePop();build()
+ if(orbit.on&&width)orbit.recenter()
 }
 document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>updateSeason(+b.dataset.season))
 function results(){
@@ -355,7 +377,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='-')$('#minus').click()
  if(e.key==='0')home()
  const d={ArrowLeft:[65,0],ArrowUp:[0,65],ArrowRight:[-65,0],ArrowDown:[0,-65]}[e.key]
- if(d&&!e.target.closest('#detail,.popup')){e.preventDefault();go(cam.x+d[0],cam.y+d[1],cam.k,false)}
+ if(d&&!e.target.closest('#detail,.popup')){
+  e.preventDefault()
+  if(orbit.on){orbit.stop();orbit.turn(-d[0]/235,-d[1]/235)}
+  else go(cam.x+d[0],cam.y+d[1],cam.k,false)
+ }
 })
 // 环境层独立投影，图谱不随鼠标改变点击区域。
 const air=$('#air'),ctx=air.getContext('2d'),sky=$('.sky'),motion=$('#motion')
@@ -385,5 +411,5 @@ function atmosphere(t){
 motion.onchange=()=>{cancelAnimationFrame(anim);mx=my=px=py=0;atmosphere(0)}
 window.onpointermove=e=>{if(motion.checked){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}}
 window.onresize=()=>{air.width=innerWidth;air.height=innerHeight;motion.onchange();resize()}
-updateSeason(4);window.onresize()
+orbit.init();updateSeason(4);window.onresize();orbit.intro()
 

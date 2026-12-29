@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07090c">
 <title>怪奇物语 · 人物关系图谱 | Hawkins Archive</title>
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="sky"></div><canvas id="air" aria-hidden="true"></canvas>
@@ -28,7 +28,13 @@
   <button class="icon" id="about" title="图谱说明" aria-label="图谱说明" data-i="help"></button>
  </div>
 </header>
-<main id="stage" aria-label="霍金斯人物关系图。拖动平移，滚轮或双指缩放。">
+<nav class="modes glass" aria-label="图谱视角">
+ <button id="spatial" aria-pressed="true" aria-label="3D 球面" title="3D 球面"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4.3" ry="9"/><ellipse cx="10" cy="10" rx="9" ry="3.5"/></svg>3D</button>
+ <button id="flat" aria-pressed="false" aria-label="2D 平面" title="2D 平面">2D</button>
+ <button id="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 3 3 1-4M18 8c-1-5-14-5-16 1-1 4 5 7 11 6"/><path d="m9 8 5 3-5 3z" fill="currentColor"/></svg></button>
+</nav>
+<main id="stage" aria-label="霍金斯人物关系图。拖动旋转，滚轮或双指缩放。">
+ <canvas id="orbits" aria-hidden="true"></canvas>
  <div id="world">
   <svg id="links" xmlns="http://www.w3.org/2000/svg" width="4000" height="4000" viewBox="-2000 -2000 4000 4000" aria-hidden="true"></svg>
   <div id="tags"></div><div id="cast"></div>
@@ -36,7 +42,7 @@
 </main>
 <div id="bottom">
  <div id="legend" role="group" aria-label="按关系筛选"></div>
- <div class="guide"><span><i data-i="drag"></i>拖动探索</span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="cursor"></i>点头像看介绍</span></div>
+ <div class="guide"><span><i data-i="drag"></i><span id="gesture">拖动旋转</span></span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="cursor"></i>点头像看介绍</span></div>
  <div class="viewtools">
   <div class="zoom glass"><button id="minus" title="缩小" aria-label="缩小" data-i="minus"></button><button id="ratio" title="恢复原始视图">100%</button><button id="plus" title="放大" aria-label="放大" data-i="plus"></button></div>
   <button class="glass" id="fit" title="全景 / 初始视图" aria-label="全景或初始视图" data-i="fit"></button>
@@ -48,8 +54,8 @@
 <dialog id="info">
  <div class="top"><small>HAWKINS ARCHIVE</small><button class="icon" id="closeInfo" aria-label="关闭" data-i="close"></button></div>
  <h2>探索霍金斯</h2><p id="stats"></p>
- <p>拖动画布，或用方向键移动。滚轮、双指和 + / − 可缩放。点击右下角的四角取景框查看全景，点击准星恢复初始布局。</p>
- <p>拖动头像可调整位置。点击头像看人物介绍，点击彩色连线或标签查看两人的经历。介绍下方的头像可切换人物，姓名和关系标签可打开两人的故事。</p>
+ <p>3D 模式下，拖动球面或用方向键旋转。点左上角旋转图标可自动环视。切换到 2D 后，可拖动画布或单独移动头像。</p>
+ <p>点头像查看人物介绍，点彩色连线查看两人的经历。用滚轮或双指缩放，点击准星恢复初始视角。</p>
  <p>按 / 搜索中英文名或实验编号，按 Esc 返回。默认含前四季剧透。切换至第五季会显示结局。剧照取自不同季，与剧情范围独立。</p>
  <label class="motion"><input type="checkbox" id="motion"> 环境视差与漂浮粒子</label>
  <footer>非官方剧迷作品 · 整理剧集中主要人物与剧情，关系可随时间变化。剧照及片名字标归原权利方所有。<br>资料来自 Netflix Tudum 的
@@ -57,6 +63,6 @@
  <a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/articles/stranger-things-season-4-recap">剧情回顾</a>和
  <a target="_blank" rel="noopener" href="https://www.netflix.com/tudum/articles/stranger-things-5-episode-8-ending-explained">终章解读（剧透）</a>。</footer>
 </dialog>
-<script src="data.js"></script><script src="app.js"></script>
+<script src="data.js?v=3"></script><script src="orbit.js?v=3"></script><script src="app.js?v=3"></script>
 </body>
 </html>
