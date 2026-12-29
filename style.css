@@ -95,7 +95,19 @@ h2{font-size:23px;margin:8px 0 2px;letter-spacing:2px}
 .profile h2{margin:0}
 #detail h3{font-size:13px;margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--line);letter-spacing:1px;color:#c5cdd7}
 .row{width:100%;padding:8px 4px;justify-content:flex-start;gap:12px;border-radius:5px;letter-spacing:1px}
-.row .face,.popup .face{width:36px;height:36px}
+.portrait .face,.popup .face{width:36px;height:36px}
+.contact{display:flex;align-items:center;gap:8px}
+.contact .portrait{border-radius:50%;padding:3px;flex:none}
+.portrait:hover{outline:1px solid #ff6b6b}
+.contact .row{min-height:49px}
+#detail .top{position:sticky;top:-22px;background:#121822;z-index:2;padding:15px 22px;margin:-22px -24px 14px;border-bottom:1px solid var(--line)}
+#detail .top small{font-size:12px;letter-spacing:1.55px}
+.dossier .role{color:#ff9692;font-size:13px;margin-top:5px}
+.dossier .profile .face{outline-color:#e74b52;box-shadow:0 0 18px #e9262636}
+#detail .bio{color:#e0e5ee;font-size:15px;line-height:1.85;letter-spacing:.35px;margin:14px 0}
+.credit{display:flex;gap:12px;font-size:13px;color:#d6dce4}
+.credit span{color:#99a5b7;flex:none}
+@media(min-width:761px){#detail{width:clamp(352px,30vw,405px)}}
 .row em{font-size:12px;font-style:normal;margin-left:auto}
 .pair{display:flex;align-items:center;justify-content:space-around;margin-top:24px}
 .pair button{flex-direction:column;font-weight:bold;width:86px;background:none}
@@ -128,7 +140,9 @@ a{color:#d6dce4}
  #legend{width:min(100%,420px);justify-content:space-between;gap:2px}
  #legend button{gap:6px;font-size:12px}#legend .sample{width:17px}#legend .sample:after{left:5.5px}
  .sky{background-size:auto,auto 100%;background-position:65% center}
- #detail{border-radius:16px 16px 0 0;top:auto;bottom:0;max-height:43dvh;left:0;right:0;width:100%;padding:16px 21px 28px;z-index:6}
+ #detail{border-radius:16px 16px 0 0;top:auto;bottom:0;max-height:52dvh;left:0;right:0;width:100%;padding:16px 21px 28px;z-index:6}
+ #detail .top{top:-16px;margin:-16px -21px 12px;padding:12px 20px}
+ #detail .bio{font-size:14px;line-height:1.75;margin:10px 0}
  .profile{margin:9px 0}.profile .face{width:55px;height:55px}#detail p{margin:9px 0}
 }
 @media(max-width:460px){.brand img{width:99px}h1{font-size:12px;letter-spacing:0}.brand div{padding-left:8px;margin-left:8px}.icon{width:31px}}

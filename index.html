@@ -36,7 +36,7 @@
 </main>
 <div id="bottom">
  <div id="legend" role="group" aria-label="按关系筛选"></div>
- <div class="guide"><span><i data-i="drag"></i>拖动探索</span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="cursor"></i>点击人物</span></div>
+ <div class="guide"><span><i data-i="drag"></i>拖动探索</span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="cursor"></i>点头像看介绍</span></div>
  <div class="viewtools">
   <div class="zoom glass"><button id="minus" title="缩小" aria-label="缩小" data-i="minus"></button><button id="ratio" title="恢复原始视图">100%</button><button id="plus" title="放大" aria-label="放大" data-i="plus"></button></div>
   <button class="glass" id="fit" title="全景 / 初始视图" aria-label="全景或初始视图" data-i="fit"></button>
@@ -44,12 +44,12 @@
   <button class="glass" id="full" title="全屏" aria-label="切换全屏" data-i="full"></button>
  </div>
 </div>
-<aside id="detail" hidden aria-label="人物与关系详情"></aside>
+<aside id="detail" hidden aria-label="人物与关系详情" aria-live="polite"></aside>
 <dialog id="info">
  <div class="top"><small>HAWKINS ARCHIVE</small><button class="icon" id="closeInfo" aria-label="关闭" data-i="close"></button></div>
  <h2>探索霍金斯</h2><p id="stats"></p>
  <p>拖动画布，或用方向键移动。滚轮、双指和 + / − 可缩放。点击右下角的四角取景框查看全景，点击准星恢复初始布局。</p>
- <p>拖动头像可调整位置。点击头像突出直接关系，点击彩色连线或标签查看两人的经历。线条颜色对应下方的关系类别，再点一次取消筛选。</p>
+ <p>拖动头像可调整位置。点击头像看人物介绍，点击彩色连线或标签查看两人的经历。介绍下方的头像可切换人物，姓名和关系标签可打开两人的故事。</p>
  <p>按 / 搜索中英文名或实验编号，按 Esc 返回。默认含前四季剧透。切换至第五季会显示结局。剧照取自不同季，与剧情范围独立。</p>
  <label class="motion"><input type="checkbox" id="motion"> 环境视差与漂浮粒子</label>
  <footer>非官方剧迷作品 · 整理剧集中主要人物与剧情，关系可随时间变化。剧照及片名字标归原权利方所有。<br>资料来自 Netflix Tudum 的

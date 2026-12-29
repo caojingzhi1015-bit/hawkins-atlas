@@ -85,7 +85,7 @@ function zoom(f,x=width/2,y=height/2,smooth=false){
  go(x+(cam.x-x)*k/cam.k,y+(cam.y-y)*k/cam.k,k,smooth)
 }
 function focusOn(obj,animate=true){
- const w=width-(mobile()?0:376),h=mobile()?Math.min(height,innerHeight*.57-stage.offsetTop):height
+ const w=width-(mobile()?0:detail.offsetWidth+32),h=mobile()?Math.min(height,innerHeight-detail.offsetHeight-stage.offsetTop):height
  let x=obj.x,y=obj.y,k=Math.max(base,.94)
  if(obj.a){
   const a=byId[obj.a],b=byId[obj.b]
@@ -102,6 +102,8 @@ function build(){
   const n=document.createElement('button')
   n.className='node'+(p.id==='eleven'?' hero':'')
   n.dataset.id=p.id
+  n.setAttribute('aria-label','查看'+p.name+'的人物介绍')
+  n.setAttribute('aria-controls','detail')
   n.style.cssText=`--c:${rim[p.id]||'#76caff'};--d:${p.size}px`
   n.innerHTML=face(p)+`<span class="title">${p.name}<span class="latin">${p.en}</span></span>`
   n.onclick=()=>select(p)
@@ -170,6 +172,7 @@ function highlight(){
   if(!e.badge.hidden)revealed.push(e)
  }
  for(const p of cast){
+  p.node.setAttribute('aria-expanded',String(selection===p))
   p.node.classList.toggle('faint',!!(pair||focus||filter)&&!bright.has(p.id)&&focus!==p.id)
   p.node.classList.toggle('active',selection===p||!!pair&&includes(selection,p.id))
  }
@@ -185,17 +188,30 @@ function closePop(){
  $('#matches').hidden=true;$('.searchbox').classList.remove('open');$('#options').hidden=true
  $('#period').setAttribute('aria-expanded','false');search.blur()
 }
+function actorName(p){
+ return p.id==='holly'&&season===5?'Nell Fisher（第五季）':p.actor
+}
 function select(obj){
  closePop();filter='';hover='';selection=obj
  detail.hidden=false
  let body=''
  if(obj.id){
   const rel=edges.filter(e=>includes(e,obj.id))
-  body=`<div class="profile">${face(obj)}<div><h2>${obj.name}</h2><span class="latin">${obj.en}</span></div></div>
-  <p>${obj.bio}</p><h3>直接关系 · ${rel.length}</h3>`
+  const bio=obj.id==='holly'&&season===5
+   ?'霍莉是南希和迈克的妹妹。她在学校里很难融入同学之间，便向一位只有自己看得见的朋友寻求安慰。被困在亨利的记忆里后，她遇见了麦克斯，两人一起寻找回家的路。'
+   :obj.bio
+  body=`<section class="dossier">
+   <div class="profile">${face(obj)}<div><h2>${obj.name}</h2><span class="latin">${obj.en}</span>
+   <div class="role">${obj.role}</div></div></div>
+   <p class="bio">${bio}</p>
+   <div class="credit"><span>扮演者</span>${actorName(obj)}</div>
+  </section><h3>直接关系 · ${rel.length}</h3>`
   body+=rel.map(e=>{
    const p=other(e,obj.id)
-   return `<button class="row" data-edge="${edges.indexOf(e)}">${face(p)}${p.name}<em style="color:${color(e)}">${label(e)}</em>${icon('right',14)}</button>`
+   return `<div class="contact">
+    <button class="portrait" data-person="${p.id}" title="查看${p.name}的人物介绍" aria-label="查看${p.name}的人物介绍">${face(p)}</button>
+    <button class="row" data-edge="${edges.indexOf(e)}">${p.name}<em style="color:${color(e)}">${label(e)}</em>${icon('right',14)}</button>
+   </div>`
   }).join('')
  }else{
   const person=id=>`<button data-person="${id}">${face(byId[id])}${byId[id].name}</button>`
@@ -203,7 +219,7 @@ function select(obj){
   <h3 style="color:${color(obj)}">${types[obj.type][0]}关系</h3><p>${obj.story}</p>`
   if(season===5&&obj.ending)body+=`<h3 class="end">第五季 · 终章</h3><p>${obj.ending}</p>`
  }
- detail.innerHTML=`<div class="top"><small>${obj.id?'CHARACTER FILE':'CONNECTION'}</small><button class="icon" aria-label="关闭详情">${icon('close')}</button></div>${body}`
+ detail.innerHTML=`<div class="top"><small>${obj.id?'人物介绍　/　CHARACTER FILE':'关系详情　/　CONNECTION'}</small><button class="icon" aria-label="关闭详情">${icon('close')}</button></div>${body}`
  detail.scrollTop=0
  detail.querySelector('.icon').onclick=clear
  detail.querySelectorAll('[data-edge]').forEach(b=>b.onclick=()=>select(edges[+b.dataset.edge]))
@@ -240,7 +256,7 @@ stage.onpointermove=e=>{
   zoom(next.d/pinch.d,next.x,next.y);pinch=next
  }else if(drag){
   const dx=pt.x-drag.x,dy=pt.y-drag.y
-  if(!blockClick&&Math.hypot(dx,dy)<5)return
+  if(!blockClick&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:6))return
   if(!blockClick){
    stage.setPointerCapture(e.pointerId);stage.classList.add('drag')
    blockClick=true;hover='';highlight()
@@ -309,7 +325,7 @@ function results(){
  $('#options').hidden=true;$('#period').setAttribute('aria-expanded','false');$('#matches').hidden=false
  const norm=s=>s.toLowerCase().replace(/[\s·.]/g,'')
  const q=norm(search.value)
- const found=cast.filter(p=>[p.name,p.en,p.alias].some(v=>norm(v).includes(q)))
+ const found=cast.filter(p=>[p.name,p.en,p.alias,actorName(p)].some(v=>norm(v).includes(q)))
  $('#matches').innerHTML=found.map(p=>`<button data-id="${p.id}">${face(p)}<span>${p.name}<small>${p.en}</small></span></button>`).join('')||'<p>当前季范围内未找到人物</p>'
  $('#matches').querySelectorAll('button').forEach(b=>b.onclick=()=>{search.value='';select(byId[b.dataset.id])})
 }
